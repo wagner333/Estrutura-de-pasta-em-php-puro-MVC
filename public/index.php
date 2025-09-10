@@ -1,29 +1,19 @@
 <?php
-// index.php
-
-// Defina o modo aqui: 'api' ou 'web'
 define("APP_MODE", "web"); // ou "web"
-
-// Inclui os arquivos necessários
-require_once '../src/routes/routes.php';
-require_once '/home/wagner/Documentos/PHP/ette/src/controllers/HomeController.php';
-require_once '/home/wagner/Documentos/PHP/ette/src/controllers/PageController.php';
-require_once "../src/api/application.php";
-
+define('BASE_PATH', __DIR__ . '/../src/');
+require_once BASE_PATH . 'routes/routes.php';
+require_once BASE_PATH . 'controllers/HomeController.php';
+require_once BASE_PATH . 'controllers/PageController.php';
+require_once BASE_PATH . 'api/application.php';
 $uri = strtok($_SERVER['REQUEST_URI'], '?');
 $method = $_SERVER['REQUEST_METHOD'];
-
 if (APP_MODE === "api") {
-    // Inicia a API
     $app = new Application();
     $app->start();
-
 } else {
-    // Modo Web MVC
     if (isset($routes[$method][$uri])) {
         $action = $routes[$method][$uri]; // Ex: 'HomeController@index'
         [$controllerName, $methodName] = explode('@', $action);
-
         if (class_exists($controllerName)) {
             $controller = new $controllerName();
             if (method_exists($controller, $methodName)) {
@@ -41,4 +31,3 @@ if (APP_MODE === "api") {
         echo "Página não encontrada";
     }
 }
-
